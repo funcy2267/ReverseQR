@@ -1,12 +1,15 @@
 # ReverseQR
 Easily send messages between devices by connecting them with QR code.
 
+## Features
+- End-to-End Encrypted messaging (using PeerJS / WebRTC)
+- Zero server setup required
+
 # Setup
-Prepare `.env` file (adjust if needed):
+To run the client locally, you can use any static server, for example with Python:
+```bash
+cd src
+python3 -m http.server 8000
 ```
-cp .env.sample .env
-```
-Run with docker compose:
-```
-docker compose up -d
-```
+
+Then visit `http://localhost:8000` in your browser.

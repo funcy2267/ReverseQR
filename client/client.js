@@ -10,11 +10,17 @@ const URLClientMode = getUrlParam(window.location.search, "client");
 const URLConnectCode = getUrlParam(window.location.search, "code");
 
 
+let initialMode = 1;
 if (URLClientMode != null) {
-    selectClientMode(parseInt(URLClientMode));
-} else {
-    backToClientSelect();
+    initialMode = parseInt(URLClientMode);
 }
+
+selectClientMode(initialMode).then(() => {
+    if (initialMode === 1 && !URLConnectCode) {
+        generateQRCode1();
+    }
+});
+
 if (URLConnectCode != null) {
     connect2(URLConnectCode);
 }
@@ -49,7 +55,7 @@ function generateQRCode1() {
     connectLink1.href = connectLink1.textContent = URLConnect;
     new QRCode(qrcode1, URLConnect);
     $("#chatbox").appendTo("#client1");
-    connect(uniqueCode1);
+    listenForConnection(uniqueCode1);
 }
 
 //client 2
@@ -65,7 +71,7 @@ function connect2(uniqueCode2) {
     } else {
         chatbox.classList.remove("hidden");
         $("#chatbox").appendTo("#client2");
-        connect(uniqueCode2);
+        connectToPeer(uniqueCode2);
     }
 }
 
@@ -91,7 +97,7 @@ function pairDevices() {
 
 function pairDevicesHandle(message) {
     disconnect();
-    connect(message["content"][0]);
+    connectToPeer(message["content"][0]);
 }
 
 function scanQR3(id) {
@@ -100,7 +106,7 @@ function scanQR3(id) {
         uniqueCodes3[id] = getUrlParam(qrResult3.split('?')[1], "code");
         console.log(uniqueCodes3[id]);
         if (id == 1) {
-            connect(uniqueCodes3[id]);
+            connectToPeer(uniqueCodes3[id]);
         }
     });
 }

@@ -7,29 +7,76 @@ const sendButton = document.getElementById("sendButton");
 const messageArea = document.getElementById("messageArea");
 const messageMaxLength = 1500;
 let lastMessageDate = 0;
-let socket;
+let peer;
+let conn;
 
-async function connect(uniqueCode) {
-    chatboxReset();
-    socket = new WebSocket(`${await env_parser.get('CLIENT_WS_SERVER')}/${uniqueCode}`);
-    socket.addEventListener("open", (event) => {
+function getPeerConfig() {
+    return { debug: 2 }; // Default to PeerJS public server
+}
+
+function setupConnection(connection) {
+    conn = connection;
+    conn.on('open', () => {
         connectionStatus.textContent = "Connected!";
         messageInputContainer.classList.remove("loading");
         sendButton.removeAttribute("disabled");
     });
-    socket.addEventListener("message", (event) => {
-        const message = JSON.parse(event.data);
+
+    conn.on('data', (data) => {
+        const message = typeof data === 'string' ? JSON.parse(data) : data;
         if (message["type"] == "chatMessage") {
             messageArea.innerHTML += `<p class="chatboxUserOther chatboxMessage">Other user</p><p class="chatboxMessage">: ${message["content"]}</p><br>`;
         } else if (message["type"] == "connectionData") {
             pairDevicesHandle(message);
         }
-    })
+    });
+
+    conn.on('close', () => {
+        chatboxReset();
+    });
+}
+
+// Client 1 calls this to listen
+async function listenForConnection(uniqueCode) {
+    chatboxReset();
+    connectionStatus.textContent = "Waiting for connection...";
+    const config = getPeerConfig();
+    peer = new Peer(uniqueCode, config);
+
+    peer.on('connection', (connection) => {
+        setupConnection(connection);
+    });
+
+    peer.on('error', (err) => {
+        console.error(err);
+        connectionStatus.textContent = "Error: " + err.type;
+    });
+}
+
+// Client 2 calls this to connect
+async function connectToPeer(uniqueCode) {
+    chatboxReset();
+    connectionStatus.textContent = "Connecting to peer...";
+    const config = getPeerConfig();
+    peer = new Peer(config);
+
+    peer.on('open', (id) => {
+        const connection = peer.connect(uniqueCode);
+        setupConnection(connection);
+    });
+
+    peer.on('error', (err) => {
+        console.error(err);
+        connectionStatus.textContent = "Error: " + err.type;
+    });
 }
 
 function disconnect() {
-    if (typeof socket !== "undefined") {
-        socket.close();
+    if (typeof conn !== "undefined" && conn.open) {
+        conn.close();
+    }
+    if (typeof peer !== "undefined" && !peer.destroyed) {
+        peer.destroy();
     }
 }
 
@@ -61,7 +108,7 @@ function sendMessage(message) {
         alert("Your message is over " + messageMaxLength.toString() + " characters.");
     } else if (message["content"].length == 0) { } else {
         messageArea.innerHTML += `<p class="chatboxUserYou chatboxMessage">You</p><p class="chatboxMessage">: ${message["content"]}</p><br>`;
-        socket.send(JSON.stringify(message));
+        conn.send(JSON.stringify(message));
         lastMessageDate = returnCurrentDate();
     }
 }

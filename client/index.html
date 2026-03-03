@@ -10,6 +10,7 @@
 	<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js"></script>
 	<script src="https://unpkg.com/html5-qrcode"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+	<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 	<!-- get font -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,19 +45,14 @@
 		</div>
 	</div>
 	<div id="navBar">
-		<h1 id="titleReverseQR" onclick="backToClientSelect();" alt="Back to client select">ReverseQR</h1>
+		<h1 id="titleReverseQR" alt="Home">ReverseQR</h1>
+		<div id="navLinks">
+			<button class="ui button" id="navClient1" onclick="selectClientMode(1);">Host</button>
+			<button class="ui button" id="navClient2" onclick="selectClientMode(2);">Join</button>
+			<button class="ui button" id="navClient3" onclick="selectClientMode(3);">Pair</button>
+		</div>
 	</div>
 	<div id="mainApp">
-		<div class="hidden" id="clientSelect">
-			<h2>Select client</h2>
-			<button class="ui button" id="selectClientMode1" onclick="selectClientMode(1);">Connect with
-				this device</button><br>
-			<button class="ui button" id="selectClientMode2" onclick="selectClientMode(2);">Connect with
-				other device</button><br>
-			<button class="ui button" id="selectClientMode3" onclick="selectClientMode(3);">Connect 2 other
-				devices</button>
-		</div>
-
 		<div class="hidden" id="clients">
 			<!-- client side 1 -->
 			<div class="hidden" id="client1">
@@ -106,7 +102,6 @@
 		<p>Made by <a href="https://funcy.me">funcy</a></p>
 	</footer>
 </body>
-<script src="environment.js"></script>
 <script src="ui.js"></script>
 <script src="components.js"></script>
 <script src="client.js"></script>
