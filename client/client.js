@@ -10,28 +10,27 @@ const URLClientMode = getUrlParam(window.location.search, "client");
 const URLConnectCode = getUrlParam(window.location.search, "code");
 
 
-let initialMode = 1;
+let initialMode = 'host';
 if (URLClientMode != null) {
-    initialMode = parseInt(URLClientMode);
+    initialMode = URLClientMode;
 }
 
 selectClientMode(initialMode).then(() => {
-    if (initialMode === 1 && !URLConnectCode) {
-        generateQRCode1();
+    if (initialMode === 'host' && !URLConnectCode) {
+        generateQRCodeHost();
     }
 });
 
 if (URLConnectCode != null) {
-    connect2(URLConnectCode);
+    connectJoin(URLConnectCode);
 }
 
-// client 1
-const client1 = document.getElementById("client1");
-const connectionInfo1 = document.getElementById("connectionInfo1");
-const deviceCode1 = document.getElementById("deviceCode1");
-const connectLink1 = document.getElementById("connectLink1");
-const qrcode1 = document.getElementById("qrcode1");
-const generateQRCodeButton1 = document.getElementById("generateQRCodeButton1");
+// client Host
+const clientHost = document.getElementById("clientHost");
+const connectionInfoHost = document.getElementById("connectionInfoHost");
+const deviceCodeHost = document.getElementById("deviceCodeHost");
+const qrcodeHost = document.getElementById("qrcodeHost");
+const generateQRCodeButtonHost = document.getElementById("generateQRCodeButtonHost");
 
 function generateCode(length) {
     let result = '';
@@ -45,68 +44,56 @@ function generateCode(length) {
     return result;
 }
 
-function generateQRCode1() {
-    connectionInfo1.classList.remove("hidden");
+function generateQRCodeHost() {
+    connectionInfoHost.classList.remove("hidden");
     chatbox.classList.remove("hidden");
-    deviceCode1.innerHTML, qrcode1.innerHTML = "";
-    const uniqueCode1 = generateCode(uniqueCodeLength);
-    const URLConnect = window.location.href.split('?')[0] + '?client=2&code=' + uniqueCode1;
-    deviceCode1.textContent = uniqueCode1;
-    connectLink1.href = connectLink1.textContent = URLConnect;
-    new QRCode(qrcode1, URLConnect);
-    $("#chatbox").appendTo("#client1");
-    listenForConnection(uniqueCode1);
+    deviceCodeHost.innerHTML, qrcodeHost.innerHTML = "";
+    const uniqueCodeHost = generateCode(uniqueCodeLength);
+    const URLConnect = window.location.href.split('?')[0] + '?client=join&code=' + uniqueCodeHost;
+    deviceCodeHost.textContent = uniqueCodeHost;
+    deviceCodeHost.href = URLConnect;
+    new QRCode(qrcodeHost, URLConnect);
+    $("#chatbox").appendTo("#clientHost");
+    listenForConnection(uniqueCodeHost);
 }
 
-//client 2
-const client2 = document.getElementById("client2");
-const otherDeviceCodeInput2 = document.getElementById("otherDeviceCodeInput2");
-const connectButton2 = document.getElementById("connectButton2");
+//client Join
+const clientJoin = document.getElementById("clientJoin");
+const otherDeviceCodeInputJoin = document.getElementById("otherDeviceCodeInputJoin");
+const connectButtonJoin = document.getElementById("connectButtonJoin");
 
-function connect2(uniqueCode2) {
-    if (uniqueCode2.length == 0) {
+function connectJoin(uniqueCodeJoin) {
+    if (uniqueCodeJoin.length == 0) {
         alert("Enter connection code first.");
-    } else if (uniqueCode2.length != uniqueCodeLength) {
+    } else if (uniqueCodeJoin.length != uniqueCodeLength) {
         alert("Wrong connection code length.");
     } else {
         chatbox.classList.remove("hidden");
-        $("#chatbox").appendTo("#client2");
-        connectToPeer(uniqueCode2);
+        $("#chatbox").appendTo("#clientJoin");
+        connectToPeer(uniqueCodeJoin);
     }
 }
 
-function scanQR2() {
-    $("#qrscanner").appendTo("#client2");
-    let uniqueCode2;
-    startQRScanner((qrResult2) => {
-        uniqueCode2 = getUrlParam(qrResult2.split('?')[1], "code");
-        console.log(uniqueCode2);
-        connect2(uniqueCode2);
+function scanQRJoin() {
+    $("#qrscanner").appendTo("#clientJoin");
+    let uniqueCodeJoin;
+    startQRScanner((qrResultJoin) => {
+        uniqueCodeJoin = getUrlParam(qrResultJoin.split('?')[1], "code");
+        console.log(uniqueCodeJoin);
+        connectJoin(uniqueCodeJoin);
     });
 }
 
-//client 3
-const client3 = document.getElementById("client3");
-const pairStatus3 = document.getElementById("pairStatus3");
-uniqueCodes3 = [];
-
-function pairDevices() {
-    sendMessage({ type: "connectionData", content: uniqueCodes3 });
-    pairStatus3.textContent = "Paired!";
+function scanQRPairAnother() {
+    $("#qrscanner").appendTo("#clientJoin");
+    startQRScanner((qrResult) => {
+        const uniqueCode = getUrlParam(qrResult.split('?')[1], "code");
+        console.log(uniqueCode);
+        sendMessage({ type: "connectionData", content: [uniqueCode] });
+    });
 }
 
 function pairDevicesHandle(message) {
     disconnect();
     connectToPeer(message["content"][0]);
-}
-
-function scanQR3(id) {
-    $("#qrscanner").appendTo("#client3");
-    startQRScanner((qrResult3) => {
-        uniqueCodes3[id] = getUrlParam(qrResult3.split('?')[1], "code");
-        console.log(uniqueCodes3[id]);
-        if (id == 1) {
-            connectToPeer(uniqueCodes3[id]);
-        }
-    });
 }

@@ -20,6 +20,10 @@ function setupConnection(connection) {
         connectionStatus.textContent = "Connected!";
         messageInputContainer.classList.remove("loading");
         sendButton.removeAttribute("disabled");
+        // We can just show it for join
+        if (document.getElementById('clientJoin').style.display !== "none") {
+            document.getElementById('pairAnotherHostButton').classList.remove('hidden');
+        }
     });
 
     conn.on('data', (data) => {
@@ -88,6 +92,7 @@ function chatboxReset() {
     connectionStatus.textContent = "Waiting for connection...";
     messageInputContainer.classList.add("loading");
     sendButton.setAttribute("disabled", "");
+    document.getElementById('pairAnotherHostButton').classList.add('hidden');
     disconnect();
     clearChat();
 }

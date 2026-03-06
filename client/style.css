@@ -25,7 +25,8 @@ body {
 #mainApp {
     text-align: center;
     display: block;
-    margin: 0px 50px;
+    margin: 0px 15px;
+    max-width: 800px;
     transition: opacity 500ms ease-in-out;
     flex: 1;
 }
@@ -49,12 +50,13 @@ body {
     display: inline;
 }
 
-#deviceCodeBox1 * {
+#deviceCodeBoxHost * {
     display: inline;
 }
 
 #messageInput {
     resize: none;
+    width: 100%;
     max-width: 500px;
 }
 
@@ -99,16 +101,22 @@ footer a {
     text-decoration: underline;
 }
 
-#qrcode1 {
+#qr-reader {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+#qrcodeHost {
     margin-top: 20px;
     margin-bottom: 20px;
 }
 
-#connectionInfo1 {
+#connectionInfoHost {
     margin-top: 10px;
 }
 
-#connectionInfo2 {
+#connectionInfoJoin {
     margin-bottom: 10px;
 }
 
