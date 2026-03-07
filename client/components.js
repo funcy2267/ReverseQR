@@ -6,9 +6,18 @@ const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const messageArea = document.getElementById("messageArea");
 const messageMaxLength = 1500;
+
+messageInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendButton.click();
+    }
+});
 let lastMessageDate = 0;
 let peer;
 let conn;
+let lastUniqueCode = null;
+let lastConnectionType = null; // "listen" or "connect"
 
 function getPeerConfig() {
     return { debug: 2 }; // Default to PeerJS public server
@@ -18,11 +27,14 @@ function setupConnection(connection) {
     conn = connection;
     conn.on('open', () => {
         connectionStatus.textContent = "Connected!";
+        document.getElementById('reconnectButton').classList.add('hidden');
         messageInputContainer.classList.remove("loading");
         sendButton.removeAttribute("disabled");
         // We can just show it for join
         if (document.getElementById('clientJoin').style.display !== "none") {
             document.getElementById('pairAnotherHostButton').classList.remove('hidden');
+        } else {
+            document.getElementById('pairAnotherHostButton').classList.add('hidden');
         }
     });
 
@@ -42,6 +54,8 @@ function setupConnection(connection) {
 
 // Client 1 calls this to listen
 async function listenForConnection(uniqueCode) {
+    lastUniqueCode = uniqueCode;
+    lastConnectionType = "listen";
     chatboxReset();
     connectionStatus.textContent = "Waiting for connection...";
     const config = getPeerConfig();
@@ -54,11 +68,14 @@ async function listenForConnection(uniqueCode) {
     peer.on('error', (err) => {
         console.error(err);
         connectionStatus.textContent = "Error: " + err.type;
+        if (lastUniqueCode) document.getElementById('reconnectButton').classList.remove('hidden');
     });
 }
 
 // Client 2 calls this to connect
 async function connectToPeer(uniqueCode) {
+    lastUniqueCode = uniqueCode;
+    lastConnectionType = "connect";
     chatboxReset();
     connectionStatus.textContent = "Connecting to peer...";
     const config = getPeerConfig();
@@ -72,7 +89,17 @@ async function connectToPeer(uniqueCode) {
     peer.on('error', (err) => {
         console.error(err);
         connectionStatus.textContent = "Error: " + err.type;
+        if (lastUniqueCode) document.getElementById('reconnectButton').classList.remove('hidden');
     });
+}
+
+function reconnect() {
+    if (!lastUniqueCode || !lastConnectionType) return;
+    if (lastConnectionType === "listen") {
+        listenForConnection(lastUniqueCode);
+    } else if (lastConnectionType === "connect") {
+        connectToPeer(lastUniqueCode);
+    }
 }
 
 function disconnect() {
@@ -93,6 +120,9 @@ function chatboxReset() {
     messageInputContainer.classList.add("loading");
     sendButton.setAttribute("disabled", "");
     document.getElementById('pairAnotherHostButton').classList.add('hidden');
+    if (lastUniqueCode) {
+        document.getElementById('reconnectButton').classList.remove('hidden');
+    }
     disconnect();
     clearChat();
 }

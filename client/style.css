@@ -18,6 +18,12 @@ body {
     pointer-events: auto;
 }
 
+@media (max-width: 768px) {
+    .github-banner {
+        display: none;
+    }
+}
+
 .hidden {
     display: none;
 }
@@ -25,7 +31,8 @@ body {
 #mainApp {
     text-align: center;
     display: block;
-    margin: 0px 15px;
+    margin: 0 auto;
+    padding: 0 15px;
     max-width: 800px;
     transition: opacity 500ms ease-in-out;
     flex: 1;
@@ -42,8 +49,8 @@ body {
 
 #navBar {
     padding-top: 5px;
-    padding-left: 10px;
     margin-bottom: 25px;
+    text-align: center;
 }
 
 #navBar * {
@@ -68,8 +75,14 @@ body {
     text-align: left;
 }
 
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .chatboxMessage {
     display: inline;
+    animation: fadeIn 0.3s ease-out forwards;
 }
 
 .chatboxUserOther {
@@ -122,4 +135,10 @@ footer a {
 
 .button {
     margin: 5px !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
 }

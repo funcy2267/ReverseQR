@@ -40,13 +40,14 @@
 				onclick='sendMessage({type: "chatMessage", content: formatMessage(messageInput.value)}); messageInput.value = "";'>Send</button>
 			<br>
 			<button class="ui button" id="disconnectButton" onclick="disconnectButton();">Disconnect</button>
+			<button class="ui button hidden" id="reconnectButton" onclick="reconnect();">Reconnect</button>
 			<button class="ui button" id="clearChat" onclick="clearChat();">Clear</button>
 			<button class="ui button hidden" id="pairAnotherHostButton" onclick="scanQRPairAnother();">Pair with another host</button>
 			<div id="messageArea" style="height: 200px; overflow-y: scroll;"></div>
 		</div>
 	</div>
 	<div id="navBar">
-		<h1 id="titleReverseQR" alt="Home">ReverseQR</h1>
+		<h1 id="titleReverseQR" alt="Home" onclick="window.location.href = window.location.pathname;">ReverseQR</h1>
 		<div id="navLinks">
 			<button class="ui button" id="navClientHost" onclick="selectClientMode('host');">Host</button>
 			<button class="ui button" id="navClientJoin" onclick="selectClientMode('join');">Join</button>
